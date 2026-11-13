@@ -13,6 +13,30 @@
 				"configurationType": "MANUAL",
 				"home": "/opt/homebrew/Cellar/mysql/26.7.0_2",
 				"type": "dev",
+				"closeIdleConnection": false,
+				"provider-properties": {
+					"@dbeaver-show-all-dbs@": "true"
+				},
+				"auth-model": "native"
+			}
+		},
+		"mysql8-1a1a4bb97a1-3f43afeb90296ac8": {
+			"provider": "mysql",
+			"driver": "mysql8",
+			"name": "localhost (1)",
+			"save-password": true,
+			"configuration": {
+				"host": "localhost",
+				"port": "3306",
+				"url": "jdbc:mysql://localhost:3306/",
+				"configurationType": "MANUAL",
+				"home": "/opt/homebrew/Cellar/mysql/26.7.0_2",
+				"type": "dev",
+				"properties": {
+					"rewriteBatchedStatements": "true",
+					"connectTimeout": "20000",
+					"enabledTLSProtocols": "TLSv1,TLSv1.1,TLSv1.2,TLSv1.3"
+				},
 				"provider-properties": {
 					"@dbeaver-show-all-dbs@": "true"
 				},
