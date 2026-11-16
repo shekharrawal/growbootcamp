@@ -87,8 +87,6 @@ Then('the PDF should load successfully', async function () {
 
 Given('the visitor opens the contact section', async function () {
   await page.goto(BASE_URL);
-
-  // Adjust according to the actual contact section
   await page.locator('text=Contact').first().click();
 });
 
