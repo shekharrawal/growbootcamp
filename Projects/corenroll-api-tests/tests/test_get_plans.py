@@ -35,8 +35,32 @@ def test_get_filtered_plans():
                 print(f"   Plan Name: {plan['plan_name']}")
                 print(f"   Plan ID: {plan['plan_id']}\n")
 
+        cart_total_response = request.get(cart_total_url,params={"enrollment_id": enrollment_id})
+        cart_total_json = cart_total_response.json()
+        total = cart_total_json["data"]["result"]
+        print(f"\nTotal Cart Amount: ${total}")
+
+
             # Select the plan you want 
-        selected_plan = plans[3]
+        selected_plan = plans[5]
+        plan_id = selected_plan["plan_id"]
+
+        print("Selected Plan:", selected_plan["plan_name"])
+        pricing_response = request.get(pricing_url,params={"pid": plan_id,"enrollment_id": enrollment_id})
+
+        pricing_json = pricing_response.json()
+        assert pricing_json["status"] == "success"
+
+        print("\nPricing Type:", pricing_json["tier_pricing_type"])
+        print("\nTier Pricing:")
+
+        for pricing in pricing_json["tier_pricing"]:
+                print(
+                    f" Tier: {pricing['plan_tier']} "
+                    f"| Price: ${pricing['plan_price']}"
+                )
+
+        selected_plan = plans[1]
         plan_id = selected_plan["plan_id"]
 
         print("Selected Plan:", selected_plan["plan_name"])
@@ -55,18 +79,13 @@ def test_get_filtered_plans():
                 )
 
 
-        cart_total_response = request.get(cart_total_url,params={"enrollment_id": enrollment_id})
-        cart_total_json = cart_total_response.json()
-        total = cart_total_json["data"]["result"]
-        print(f"\nTotal Cart Amount: ${total}")
-
 
         cart_payload = {"enrollment_id": enrollment_id,"plan_id": plan_id,"plan_pricing_id": plan_id}
         cart_response = request.post(cart_url,data=cart_payload)
 
         print("\nAdd to Cart Response:")
-        print(f"Plan Category: {plan['plan_category']}")
-        print(f"   Plan Name: {plan['plan_name']}")
+        print(f"\n Plan Category: {plan['plan_category']}")
+        print(f"   Plan Name: {plan['plan_name']}\n")
         print(f"Tier: {pricing['plan_tier']} "f"| Price: ${pricing['plan_price']}")
 
         print("\nPlan successfully added to cart!")
