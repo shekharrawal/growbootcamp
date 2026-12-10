@@ -1,0 +1,6 @@
+flask
+python-dotenv
+pytest
+pytest-playwright
+allure-pytest
+allure

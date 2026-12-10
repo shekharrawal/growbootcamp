@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Runner{% endblock %}
+{% block content %}
+<h1>Runner</h1>
+
+{% if not tests %}
+  <p class="muted">No test files found. Add <code>test_*.py</code> files to the <code>tests/</code> folder.</p>
+{% endif %}
+
+{% for t in tests %}
+<div class="card">
+  <div class="row">
+    <label><input type="checkbox" class="pick" value="{{ t.file }}"> <strong>{{ t.file }}</strong></label>
+    <button class="run" data-target="{{ t.file }}">Run</button>
+  </div>
+  {% if t.tests %}
+  <details>
+    <summary class="muted">{{ t.tests|length }} test(s)</summary>
+    {% for name in t.tests %}
+    <div class="row sub">
+      <code>{{ name }}</code>
+      <button class="run" data-target="{{ t.file }}::{{ name }}">Run</button>
+    </div>
+    {% endfor %}
+  </details>
+  {% endif %}
+</div>
+{% endfor %}
+
+<p>
+  <button id="run-selected">Run selected</button>
+  <button id="stop" class="stop" disabled>Stop</button>
+  <span id="status" class="badge idle">idle</span>
+  <a id="report-link" href="#" target="_blank" hidden>Open report</a>
+</p>
+<pre id="output" class="log">Output will appear here.</pre>
+{% endblock %}

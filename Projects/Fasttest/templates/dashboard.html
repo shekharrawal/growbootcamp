@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">Target site: <code>{{ base_url }}</code></p>
+
+<div class="stats">
+  <div class="card stat">
+    <small>Latest run</small>
+    {% if stats.latest %}
+      <span class="badge {{ stats.latest.status }}">{{ stats.latest.status }}</span>
+      <div>{{ stats.latest.run_id }}</div>
+      <div class="muted">{{ stats.latest.passed }} passed · {{ stats.latest.failed }} failed · {{ stats.latest.skipped }} skipped</div>
+    {% else %}
+      <div class="muted">No runs yet</div>
+    {% endif %}
+  </div>
+  <div class="card stat">
+    <small>Pass rate (last 10 runs)</small>
+    <div class="big">{% if stats.pass_rate is none %}—{% else %}{{ stats.pass_rate }}%{% endif %}</div>
+  </div>
+  <div class="card stat">
+    <small>Total runs</small>
+    <div class="big">{{ stats.total_runs }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <strong>Last 10 runs</strong>
+    <button data-rerun data-targets='{{ all_targets|tojson }}' {{ 'disabled' if not all_targets }}>Run all tests</button>
+  </div>
+  {% if stats.trend %}
+  <div class="trend">
+    {% for t in stats.trend %}
+      <span class="bar {{ t.status }}" data-pct="{{ t.pct }}" title="{{ t.run_id }} · {{ t.status }} · {{ t.pct }}% passed"></span>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="muted">Run some tests to see the trend.</p>
+  {% endif %}
+</div>
+
+<details class="card">
+  <summary class="muted">Storage folders</summary>
+  <ul class="status">
+    {% for name, ok in folders.items() %}
+      <li class="{{ 'ok' if ok else 'bad' }}">{{ '✓' if ok else '✗' }} storage/{{ name }}</li>
+    {% endfor %}
+  </ul>
+</details>
+{% endblock %}

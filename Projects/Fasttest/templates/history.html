@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1>History</h1>
+
+{% if not runs %}
+  <p class="muted">No runs yet.</p>
+{% else %}
+<table>
+  <tr><th>Run</th><th>Tests</th><th>Status</th><th>P / F / S</th><th>Duration</th><th>Links</th><th></th></tr>
+  {% for r in runs %}
+  <tr>
+    <td>{{ r.run_id }}</td>
+    <td>{{ r.targets|join(", ") }}</td>
+    <td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+    <td>{{ r.passed }} / {{ r.failed }} / {{ r.skipped }}</td>
+    <td>{{ r.duration }}s</td>
+    <td>
+      {% if r.report %}<a href="{{ url_for('dashboard.serve_report', run_id=r.run_id) }}" target="_blank">Report</a> · {% endif %}
+      <a href="{{ url_for('dashboard.serve_log', run_id=r.run_id) }}" target="_blank">Log</a>
+    </td>
+    <td class="actions">
+      <button class="sm" data-rerun data-targets='{{ r.targets|tojson }}'>Re-run</button>
+      <button class="sm danger" data-delete="{{ r.run_id }}">Delete</button>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

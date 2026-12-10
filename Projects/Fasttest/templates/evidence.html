@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Evidence{% endblock %}
+{% block content %}
+<h1>Evidence</h1>
+<p class="muted">To open a trace, download the .zip and drop it on
+  <a href="https://trace.playwright.dev" target="_blank" rel="noopener">trace.playwright.dev</a>
+  (it opens in your browser; the file stays on your machine).</p>
+
+{% if not runs %}
+  <p class="muted">No evidence yet. Failed tests save a screenshot, video and trace here.</p>
+{% endif %}
+
+{% for run_id, files in runs.items() %}
+<details class="card" {{ 'open' if loop.first }}>
+  <summary>
+    <strong>{{ run_id }}</strong>
+    <span class="muted">· {{ files.screenshots|length }} screenshots · {{ files.videos|length }} videos · {{ files.traces|length }} traces</span>
+  </summary>
+
+  {% if files.screenshots %}
+  <h3>Screenshots</h3>
+  <div class="grid">
+    {% for f in files.screenshots %}
+    <a href="{{ url_for('dashboard.serve_file', kind='screenshots', run_id=run_id, name=f) }}" target="_blank">
+      <img loading="lazy" src="{{ url_for('dashboard.serve_file', kind='screenshots', run_id=run_id, name=f) }}" alt="{{ f }}">
+      <small>{{ f }}</small>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if files.videos %}
+  <h3>Videos</h3>
+  <div class="grid">
+    {% for f in files.videos %}
+    <div>
+      <video controls preload="metadata" src="{{ url_for('dashboard.serve_file', kind='videos', run_id=run_id, name=f) }}"></video>
+      <small>{{ f }}</small>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if files.traces %}
+  <h3>Traces</h3>
+  <ul>
+    {% for f in files.traces %}
+    <li><a href="{{ url_for('dashboard.serve_file', kind='traces', run_id=run_id, name=f) }}" download>{{ f }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</details>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+
+{% if not allure_ok %}
+<p class="warn">Allure CLI not found, so new runs won't get a report. Install it with <code>brew install allure</code>.</p>
+{% endif %}
+
+{% if not runs %}
+  <p class="muted">No reports yet. Run a test and its Allure report will appear here.</p>
+{% else %}
+<table>
+  <tr><th>Run</th><th>Tests</th><th>Status</th><th>Passed / Failed / Skipped</th><th></th></tr>
+  {% for r in runs %}
+  <tr>
+    <td>{{ r.run_id }}</td>
+    <td>{{ r.targets|join(", ") }}</td>
+    <td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+    <td>{{ r.passed }} / {{ r.failed }} / {{ r.skipped }}</td>
+    <td><a href="{{ url_for('dashboard.serve_report', run_id=r.run_id) }}" target="_blank">Open report</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

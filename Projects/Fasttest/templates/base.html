@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fasttest · {% block title %}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav>
+    <strong>Fasttest</strong>
+    {% set links = [('dashboard.dashboard','Dashboard'),('dashboard.runner','Runner'),('dashboard.reports','Reports'),('dashboard.evidence','Evidence'),('dashboard.history','History')] %}
+    {% for endpoint, label in links %}
+      <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint == endpoint }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <main>{% block content %}{% endblock %}</main>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
