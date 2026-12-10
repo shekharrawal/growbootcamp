@@ -25,4 +25,7 @@ target/
 
 E2E*
 
-node_modules
+token.json
+
+node_modulesProjects/Fasttest/
+/Projects/Fasttest/
