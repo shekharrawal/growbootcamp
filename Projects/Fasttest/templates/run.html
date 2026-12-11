@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Run {{ run.run_id }}{% endblock %}
+{% block content %}
+{% set icons = {'passed': '✓', 'failed': '✗', 'error': '✗', 'skipped': '–'} %}
+{% set labels = {'screenshots': 'screenshot', 'videos': 'video', 'traces': 'trace'} %}
+
+<p><a href="{{ url_for('dashboard.history') }}">← History</a></p>
+<div class="row">
+  <h1>{{ run.run_id }}</h1>
+  <span class="badge {{ run.status }}">{{ run.status }}</span>
+</div>
+<p class="muted">
+  {{ run.passed }} passed · {{ run.failed }} failed · {{ run.skipped }} skipped · {{ run.duration }}s ·
+  {% if run.report %}<a href="{{ url_for('dashboard.serve_report', run_id=run.run_id) }}" target="_blank">Allure report</a> · {% endif %}
+  <a href="{{ url_for('dashboard.serve_log', run_id=run.run_id) }}" target="_blank">Log</a>
+</p>
+
+{% if not tests %}
+  <p class="muted">No per-test results were recorded for this run.</p>
+{% else %}
+<table>
+  <tr><th>Test</th><th>Status</th><th class="num">Duration</th><th>Evidence</th></tr>
+  {% for t in tests %}
+  <tr>
+    <td><code>{{ t.name }}</code></td>
+    <td><span class="badge {{ t.status }}">{{ icons[t.status] }} {{ t.status }}</span></td>
+    <td class="num">{{ '%.2f'|format(t.duration) }}s</td>
+    <td>
+      {% for ev in t.evidence %}
+        <a href="{{ url_for('dashboard.serve_file', kind=ev.kind, run_id=run.run_id, name=ev.name) }}" target="_blank">{{ labels[ev.kind] }}</a>{{ ' · ' if not loop.last }}
+      {% endfor %}
+    </td>
+  </tr>
+  {% if t.message %}
+  <tr>
+    <td colspan="4">
+      <details>
+        <summary class="muted">{{ 'Reason' if t.status == 'skipped' else 'Error' }}</summary>
+        <pre class="warn">{{ t.message }}</pre>
+      </details>
+    </td>
+  </tr>
+  {% endif %}
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

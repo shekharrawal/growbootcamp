@@ -48,6 +48,15 @@ def evidence():
 def history():
     return render_template("history.html", runs=store.list_runs())
 
+@bp.route("/runs/<run_id>")
+def run_detail(run_id):
+    _run_dir_or_404(run_id)
+    run = store.get_run(run_id)
+    if run is None:
+        abort(404)
+    rank = {"failed": 0, "error": 0, "skipped": 1, "passed": 2}  # failures first
+    tests = sorted(store.list_tests(run_id), key=lambda t: rank.get(t["status"], 3))
+    return render_template("run.html", run=run, tests=tests)
 
 @bp.get("/files/<kind>/<run_id>/<name>")
 def serve_file(kind, run_id, name):

@@ -1,30 +1,108 @@
 {% extends "base.html" %}
+
 {% block title %}History{% endblock %}
+
 {% block content %}
-<h1>History</h1>
+
+<!-- Wide table on desktop, stacked cards under 760px. Counts cover the runs passed to this page. -->
+<div class="history-header">
+  <h1>History</h1>
+  {% if runs %}
+  <p class="muted">
+    {{ runs|length }} run{{ "s" if runs|length != 1 }} ·
+    {{ runs|selectattr("status", "equalto", "passed")|list|length }} passed ·
+    {{ runs|selectattr("status", "equalto", "failed")|list|length }} failed
+  </p>
+  {% endif %}
+</div>
 
 {% if not runs %}
-  <p class="muted">No runs yet.</p>
+
+<div class="card empty">
+  <p>Your test runs will appear here.</p>
+  <a href="/runner">Open Runner</a>
+</div>
+
 {% else %}
-<table>
-  <tr><th>Run</th><th>Tests</th><th>Status</th><th>P / F / S</th><th>Duration</th><th>Links</th><th></th></tr>
-  {% for r in runs %}
-  <tr>
-    <td>{{ r.run_id }}</td>
-    <td>{{ r.targets|join(", ") }}</td>
-    <td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
-    <td>{{ r.passed }} / {{ r.failed }} / {{ r.skipped }}</td>
-    <td>{{ r.duration }}s</td>
-    <td>
-      {% if r.report %}<a href="{{ url_for('dashboard.serve_report', run_id=r.run_id) }}" target="_blank">Report</a> · {% endif %}
-      <a href="{{ url_for('dashboard.serve_log', run_id=r.run_id) }}" target="_blank">Log</a>
-    </td>
-    <td class="actions">
-      <button class="sm" data-rerun data-targets='{{ r.targets|tojson }}'>Re-run</button>
-      <button class="sm danger" data-delete="{{ r.run_id }}">Delete</button>
-    </td>
-  </tr>
-  {% endfor %}
-</table>
+
+<div class="history-table-wrap">
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th scope="col">Run</th>
+        <th scope="col">Tests</th>
+        <th scope="col">Status</th>
+        <th scope="col" title="Passed / Failed / Skipped">P / F / S</th>
+        <th scope="col" class="num">Duration</th>
+        <th scope="col">Output</th>
+        <th scope="col"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for r in runs %}
+      {% set parts = (r.run_id|string).split("_", 1) %}
+      {% set passed = r.passed or 0 %}
+      {% set failed = r.failed or 0 %}
+      {% set skipped = r.skipped or 0 %}
+      <tr>
+        <td class="run-id" data-label="Run">
+          <a href="{{ url_for('dashboard.run_detail', run_id=r.run_id) }}" title="{{ r.run_id }}">
+            {% if parts|length == 2 %}
+              <span class="run-time">{{ parts[1].replace("-", ":") }}</span>
+              <small>{{ parts[0] }}</small>
+            {% else %}
+              {{ r.run_id }}
+            {% endif %}
+          </a>
+        </td>
+
+        <td class="targets" data-label="Tests">
+          {% if r.targets|length > 2 %}
+          <details>
+            <summary>{{ r.targets[0] }} <span class="muted">+{{ r.targets|length - 1 }} more</span></summary>
+            <ul>
+              {% for t in r.targets[1:] %}<li>{{ t }}</li>{% endfor %}
+            </ul>
+          </details>
+          {% else %}
+          {{ r.targets|join(", ") }}
+          {% endif %}
+        </td>
+
+        <td data-label="Status">
+          <span class="badge {{ r.status }}">{{ r.status }}</span>
+        </td>
+
+        <td class="results" data-label="P / F / S">
+          <span class="ok" title="Passed">{{ passed }}</span> /
+          <span class="bad" title="Failed">{{ failed }}</span> /
+          <span class="muted" title="Skipped">{{ skipped }}</span>
+        </td>
+
+        <td class="num duration" data-label="Duration">
+          {{ r.duration ~ "s" if r.duration is not none else "—" }}
+        </td>
+
+        <td class="links" data-label="Output">
+          {% if r.report %}
+          <a href="{{ url_for('dashboard.serve_report', run_id=r.run_id) }}" target="_blank" rel="noopener">Report</a>
+          {% endif %}
+          <a href="{{ url_for('dashboard.serve_log', run_id=r.run_id) }}" target="_blank" rel="noopener">Log</a>
+        </td>
+
+        <td class="actions">
+          <button type="button" class="sm ghost" data-rerun data-targets='{{ r.targets|tojson }}'
+                  aria-label="Re-run {{ r.run_id }}">Re-run</button>
+          <button type="button" class="sm danger" data-delete="{{ r.run_id }}"
+                  aria-label="Delete {{ r.run_id }}">Delete</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
 {% endif %}
+
 {% endblock %}

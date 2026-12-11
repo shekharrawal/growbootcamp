@@ -9,7 +9,7 @@
     <small>Latest run</small>
     {% if stats.latest %}
       <span class="badge {{ stats.latest.status }}">{{ stats.latest.status }}</span>
-      <div>{{ stats.latest.run_id }}</div>
+      <div><a href="{{ url_for('dashboard.run_detail', run_id=stats.latest.run_id) }}">{{ stats.latest.run_id }}</a></div>
       <div class="muted">{{ stats.latest.passed }} passed · {{ stats.latest.failed }} failed · {{ stats.latest.skipped }} skipped</div>
     {% else %}
       <div class="muted">No runs yet</div>

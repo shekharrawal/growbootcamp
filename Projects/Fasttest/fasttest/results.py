@@ -1,4 +1,4 @@
-"""Everything stored per run on disk: evidence, Allure report, cleanup."""
+"""Everything stored per run on disk: evidence, test results, Allure report, cleanup."""
 import json
 import re
 import shutil
@@ -23,9 +23,11 @@ def run_dir(run_id):
 
 
 def collect_evidence(run_id):
-    """Move pytest-playwright's temp files into screenshots/, videos/ and traces/."""
+    """Move pytest-playwright's temp files into screenshots/, videos/ and traces/.
+    Returns {original relative path: {'kind': ..., 'name': saved file name}}."""
     base = run_dir(run_id)
     raw = base / "tmp"
+    moved = {}
     if raw.is_dir():
         for file in list(raw.rglob("*")):
             if not file.is_file():
@@ -36,8 +38,37 @@ def collect_evidence(run_id):
                     dest.mkdir(exist_ok=True)
                     name = file.name if file.parent == raw else f"{file.parent.name}__{file.name}"
                     shutil.move(str(file), dest / name)
+                    moved[file.relative_to(raw).as_posix()] = {"kind": kind, "name": name}
                     break
     shutil.rmtree(raw, ignore_errors=True)
+    return moved
+
+
+def read_tests(run_id, moved):
+    """Per-test results written by the Fasttest pytest plugin, with their evidence attached."""
+    path = run_dir(run_id) / "results.jsonl"
+    tests = []
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            tests.append({
+                "name": rec["name"], "status": rec["status"],
+                "duration": rec["duration"], "message": rec["message"],
+                "evidence": [moved[f] for f in rec.get("files", []) if f in moved],
+            })
+    return tests
+
+
+def summarize(tests):
+    """Counts for the run record. A setup or teardown error counts as failed."""
+    return {
+        "passed": sum(t["status"] == "passed" for t in tests),
+        "failed": sum(t["status"] in ("failed", "error") for t in tests),
+        "skipped": sum(t["status"] == "skipped" for t in tests),
+    }
 
 
 def list_evidence():
@@ -73,23 +104,6 @@ def build_report(run_id):
     except subprocess.TimeoutExpired:
         return False
     return done.returncode == 0 and (out / "index.html").exists()
-
-
-def count_results(run_id):
-    """Count passed/failed/skipped tests from the run's Allure result files."""
-    counts = {"passed": 0, "failed": 0, "skipped": 0}
-    for file in (run_dir(run_id) / "allure-results").glob("*-result.json"):
-        try:
-            status = json.loads(file.read_text()).get("status")
-        except ValueError:
-            continue
-        if status == "passed":
-            counts["passed"] += 1
-        elif status in ("failed", "broken"):
-            counts["failed"] += 1
-        else:
-            counts["skipped"] += 1
-    return counts
 
 
 def delete_run(run_id):

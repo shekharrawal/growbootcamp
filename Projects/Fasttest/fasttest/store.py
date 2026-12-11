@@ -1,4 +1,4 @@
-"""MySQL storage for run records."""
+"""MySQL storage for runs and per-test results."""
 import json
 from contextlib import contextmanager
 
@@ -47,6 +47,20 @@ def init():
         except pymysql.err.OperationalError as exc:
             if exc.args[0] != 1060:  # 1060 = column already exists
                 raise
+        cur.execute(
+            """CREATE TABLE IF NOT EXISTS tests (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                run_id VARCHAR(40) NOT NULL,
+                name VARCHAR(500) NOT NULL,
+                status VARCHAR(10) NOT NULL,
+                duration DOUBLE NOT NULL DEFAULT 0,
+                message TEXT NULL,
+                evidence JSON NULL,
+                INDEX idx_run (run_id),
+                INDEX idx_name (name(191)),
+                CONSTRAINT fk_tests_run FOREIGN KEY (run_id) REFERENCES runs (id) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"""
+        )
         # A run still marked "running" at startup lost its dashboard: it was interrupted.
         cur.execute("UPDATE runs SET status = 'interrupted' WHERE status = 'running'")
 
@@ -68,26 +82,57 @@ def finish_run(run_id, status, returncode, duration, passed, failed, skipped, re
         )
 
 
+def save_tests(run_id, tests):
+    if not tests:
+        return
+    rows = [
+        (run_id, t["name"], t["status"], round(t["duration"], 3), t["message"] or None, json.dumps(t["evidence"]))
+        for t in tests
+    ]
+    with _cursor() as cur:
+        cur.executemany(
+            "INSERT INTO tests (run_id, name, status, duration, message, evidence) VALUES (%s, %s, %s, %s, %s, %s)",
+            rows,
+        )
+
+
 def delete_run(run_id):
     with _cursor() as cur:
-        cur.execute("DELETE FROM runs WHERE id = %s", (run_id,))
+        cur.execute("DELETE FROM runs WHERE id = %s", (run_id,))  # its tests go with it
+
+
+def _decode(row):
+    return {
+        **row,
+        "run_id": row["id"],
+        "targets": json.loads(row["targets"]),
+        "options": json.loads(row["options"]) if row["options"] else {},
+        "report": bool(row["report"]),
+    }
 
 
 def list_runs():
     """Newest first. Keys match what the templates use (run_id, targets, report, ...)."""
     with _cursor() as cur:
         cur.execute("SELECT * FROM runs ORDER BY id DESC")
+        return [_decode(r) for r in cur.fetchall()]
+
+
+def get_run(run_id):
+    with _cursor() as cur:
+        cur.execute("SELECT * FROM runs WHERE id = %s", (run_id,))
+        row = cur.fetchone()
+    return _decode(row) if row else None
+
+
+def list_tests(run_id):
+    with _cursor() as cur:
+        cur.execute(
+            "SELECT name, status, duration, message, evidence FROM tests WHERE run_id = %s ORDER BY id",
+            (run_id,),
+        )
         rows = cur.fetchall()
-    return [
-        {
-            **r,
-            "run_id": r["id"],
-            "targets": json.loads(r["targets"]),
-            "options": json.loads(r["options"]) if r["options"] else {},
-            "report": bool(r["report"]),
-        }
-        for r in rows
-    ]
+    return [{**r, "evidence": json.loads(r["evidence"]) if r["evidence"] else []} for r in rows]
 
 
 def stats():
