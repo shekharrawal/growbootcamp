@@ -1,6 +1,8 @@
+import pytest
 from playwright.sync_api import Page, expect
 
 
+@pytest.mark.smoke
 def test_activation_page_opens(page: Page):
     page.goto("/")
     expect(page).to_have_title("Example Domain")

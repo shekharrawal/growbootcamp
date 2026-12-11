@@ -1,37 +1,71 @@
 {% extends "base.html" %}
 {% block title %}Runner{% endblock %}
 {% block content %}
-<h1>Runner</h1>
+<div class="row">
+  <h1>Runner</h1>
+  <button id="refresh-tests" class="ghost">Refresh tests</button>
+</div>
 
-{% if not tests %}
-  <p class="muted">No test files found. Add <code>test_*.py</code> files to the <code>tests/</code> folder.</p>
+{% if error %}
+<pre class="warn">{{ error }}</pre>
 {% endif %}
 
-{% for t in tests %}
+<div class="card">
+  <div class="options">
+    <label>Browser
+      <select id="opt-browser">
+        <option>chromium</option>
+        <option>firefox</option>
+        <option>webkit</option>
+      </select>
+    </label>
+    <label>Base URL <input id="opt-base-url" placeholder="{{ base_url or 'from your tests' }}"></label>
+    <label>Marker (-m) <input id="opt-marker" placeholder="e.g. smoke"></label>
+    <label>Keyword (-k) <input id="opt-keyword" placeholder="e.g. login"></label>
+  </div>
+  <p><label><input type="checkbox" id="opt-headed" {{ 'checked' if headed }}> Show the browser window</label></p>
+</div>
+
 <div class="card">
   <div class="row">
-    <label><input type="checkbox" class="pick" value="{{ t.file }}"> <strong>{{ t.file }}</strong></label>
-    <button class="run" data-target="{{ t.file }}">Run</button>
+    <input type="search" id="search" placeholder="Search tests..." aria-label="Search tests">
+    <label><input type="checkbox" id="select-all"> Select all</label>
   </div>
-  {% if t.tests %}
-  <details>
-    <summary class="muted">{{ t.tests|length }} test(s)</summary>
-    {% for name in t.tests %}
-    <div class="row sub">
-      <code>{{ name }}</code>
-      <button class="run" data-target="{{ t.file }}::{{ name }}">Run</button>
-    </div>
-    {% endfor %}
-  </details>
-  {% endif %}
-</div>
-{% endfor %}
 
-<p>
-  <button id="run-selected">Run selected</button>
+  {% if not tree %}
+    <p class="muted">No tests found. Add <code>test_*.py</code> files to the <code>tests/</code> folder, then press Refresh tests.</p>
+  {% endif %}
+
+  {% for t in tree %}
+  <div class="test-file" data-file="{{ t.file }}">
+    <div class="row">
+      <span>
+        <button class="toggle" aria-expanded="true" aria-label="Show or hide tests in {{ t.file }}">▾</button>
+        <label><input type="checkbox" class="pick-file"> <strong>{{ t.file }}</strong> <span class="muted">({{ t.tests|length }})</span></label>
+      </span>
+      <button class="run sm" data-target="{{ t.file }}">Run</button>
+    </div>
+    <div class="tests">
+      {% for name in t.tests %}
+      <div class="row sub" data-test="{{ name }}">
+        <label><input type="checkbox" class="pick-test" value="{{ t.file }}::{{ name }}"> <code>{{ name }}</code></label>
+        <button class="run sm" data-target="{{ t.file }}::{{ name }}">Run</button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="runbar">
+  <button id="run-selected" disabled>Run selected</button>
   <button id="stop" class="stop" disabled>Stop</button>
-  <span id="status" class="badge idle">idle</span>
+  <span id="status" class="badge idle" role="status" aria-live="polite">idle</span>
   <a id="report-link" href="#" target="_blank" hidden>Open report</a>
-</p>
+  <span id="count" class="muted"></span>
+</div>
+
+<progress id="progress" value="0" max="1" hidden></progress>
+<ul id="live" class="live" aria-label="Live test results"></ul>
 <pre id="output" class="log">Output will appear here.</pre>
 {% endblock %}

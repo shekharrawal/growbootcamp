@@ -1,14 +1,9 @@
-"""Shared fixtures. Playwright's `page` fixture comes from pytest-playwright."""
-import pytest
+"""Placeholder fixtures. The suite's own conftest.py replaces this when it moves into tests/."""
+import os
 
-import config
+import pytest
 
 
 @pytest.fixture(scope="session")
 def base_url():
-    return config.BASE_URL
-
-
-@pytest.fixture(scope="session")
-def browser_type_launch_args(browser_type_launch_args):
-    return {**browser_type_launch_args, "headless": config.HEADLESS}
+    return os.getenv("BASE_URL", "https://example.com")
