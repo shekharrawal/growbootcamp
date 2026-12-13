@@ -1,0 +1,47 @@
+{
+  "cookies": [
+    {
+      "name": "XSRF-TOKEN",
+      "value": "eyJpdiI6Ijg2ZDVIcHIwL0R5SVRKL3ppZ3VSWUE9PSIsInZhbHVlIjoiLzNqWlhTLzRMQlJ0em1hOE1pM0FIMHYwNjBGZ1JjTUh4VU4yQjI0Z1JVdXcxNTBIdXltSC9mTEhVYXF4enhKSEZ1Qkg4QVkwSzRLSnJPb2gxYTMyY2ZNaTk5TnZPc3B6aWxtSDUxWXptM1NoWk1iN0FHVXdPU1UrVnR3V3hydWEiLCJtYWMiOiJjYjM2NmM0YjY4ZGRlZGY3NTU1MmYzZDNkOTE4M2M3MjlhNjdjMzdjZDE2MTJjMmE2YmU2YmNlYjlmN2FiYTE3IiwidGFnIjoiIn0%3D",
+      "domain": "qa-grow.cloudtechservice.com",
+      "path": "/",
+      "expires": 1797168782.933337,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "grow-session",
+      "value": "eyJpdiI6IjYreWUzbzVuUzFsRjViR3pmdXF3RUE9PSIsInZhbHVlIjoibU8rM2MyMEU5YkVrUGVMaFBFajEzdmlpVnd6M1pmczZpZktkQkVvZGFCRURhOTlSRWgrUTR0bm9qQUpFWHRrK2N3bkN4S2duVHE4OENlRHloQlFLaHhmTWlZcUp3amRqU1hINXZhNVhia1NVaGJnNnZkcGRrdk5RTFYxQXJwUloiLCJtYWMiOiJlMmIyMzFhNmVlNTZiZTU0MWNlNjYwZTVjYzViYjVmZGM4YWJjMjc0Y2RjMGEwNDlmMDhkZjU5YWI4ZTVmYWM1IiwidGFnIjoiIn0%3D",
+      "domain": "qa-grow.cloudtechservice.com",
+      "path": "/",
+      "expires": 1797168782.933466,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://qa-grow.cloudtechservice.com",
+      "localStorage": [
+        {
+          "name": "theme",
+          "value": "system"
+        },
+        {
+          "name": "isOpenDesktop",
+          "value": "true"
+        },
+        {
+          "name": "isOpen",
+          "value": "true"
+        },
+        {
+          "name": "collapsedGroups",
+          "value": "[]"
+        }
+      ]
+    }
+  ]
+}
