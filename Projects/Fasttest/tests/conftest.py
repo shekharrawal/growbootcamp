@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 import time
-
+import pymysql
 import pytest
 from dotenv import load_dotenv
 
@@ -86,3 +86,18 @@ def activation_password():
         pytest.fail("ACTIVATION_PASSWORD is missing in .env")
 
     return password
+
+@pytest.fixture
+def db():
+    conn = pymysql.connect(
+        host=os.environ["DB_HOST"],
+        port=int(os.getenv("DB_PORT", "3306")),
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        database=os.environ["DB_NAME"],
+        cursorclass=pymysql.cursors.DictCursor,
+        autocommit=True,
+    )
+    with conn.cursor() as cursor:
+        yield cursor
+    conn.close()
