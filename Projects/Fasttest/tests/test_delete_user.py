@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-EMAIL = "shekharrawal96+1797157885@gmail.com"  # the only user to delete
+EMAIL = "shekharrawal96+1797158109@gmail.com"  # the only user to delete
 DRY_RUN = False  # True = preview only, False = really delete
 
 # if the user created or graded any of these, stop
